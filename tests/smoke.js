@@ -53,9 +53,11 @@ async function run() {
   assert.equal(tab.title, 'isolated', 'a web page can reach browser internals');
   assert.equal(tab.url, url);
 
-  const [view] = window.contentView.children;
-  const { width, height } = view.getBounds();
-  assert.ok(width > 200 && height > 200, `the page area is only ${width}x${height}`);
+  // The size arrives separately from the page, so wait for it on slow machines.
+  await until('a page area larger than 200x200', async () => {
+    const { width, height } = window.contentView.children[0].getBounds();
+    return width > 200 && height > 200;
+  });
 
   await ui('newTab()');
   assert.equal((await ui('getState()')).tabs.length, 2);
