@@ -1,0 +1,42 @@
+{
+  "name": "kade-browser",
+  "productName": "Kade",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A small Chromium-based browser with one field that finds your tabs, bookmarks, history and the web.",
+  "repository": "github:ekunwill25/Culture-Web-Browser-Project-",
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test tests/*.test.js",
+    "smoke": "electron tests/smoke.js",
+    "dist": "electron-builder --publish never"
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "devDependencies": {
+    "electron": "^44.12.2",
+    "electron-builder": "^26.15.3"
+  },
+  "build": {
+    "appId": "com.example.kade",
+    "publish": null,
+    "artifactName": "Kade-${version}-${os}-${arch}.${ext}",
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "mac": {
+      "target": "dmg",
+      "category": "public.app-category.productivity"
+    },
+    "linux": {
+      "target": "AppImage",
+      "category": "Network"
+    }
+  }
+}

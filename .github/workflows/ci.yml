@@ -1,0 +1,41 @@
+# CI: every pull request, and every merge to main, has to pass this.
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci
+      - name: Logic tests
+        run: npm test
+
+      - name: Start the real browser (Windows)
+        if: runner.os == 'Windows'
+        run: npm run smoke
+      - name: Start the real browser (Linux)
+        if: runner.os == 'Linux'
+        # Ubuntu blocks the feature Chromium's sandbox needs. Allow it here
+        # rather than testing with the sandbox switched off.
+        run: |
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          xvfb-run --auto-servernum npm run smoke
