@@ -431,8 +431,11 @@ function receive(next) {
 api.onState(receive);
 api.getState().then(receive);
 
-// Tell the main process where the web page goes, whenever that changes.
-new ResizeObserver(() => {
+// Tell the main process where the web page goes: once now, because an observer
+// only reports after the first frame is drawn, and then whenever it changes.
+function reportPageArea() {
   const { x, y, width, height } = $('page').getBoundingClientRect();
   api.setPageArea({ x, y, width, height });
-}).observe($('page'));
+}
+reportPageArea();
+new ResizeObserver(reportPageArea).observe($('page'));
